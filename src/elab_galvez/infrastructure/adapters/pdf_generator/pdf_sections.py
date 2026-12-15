@@ -2,8 +2,8 @@ import math
 from reportlab.platypus import Paragraph, Spacer, Table, TableStyle, Image
 from reportlab.lib import colors
 
-from elab_galvez.domain.models import ReciboSueldo, TipoConcepto
-from elab_galvez.services.pdf_utils import obtener_imagen_servidor, formatear_moneda, generar_grafico_torta
+from elab_galvez.domain.payroll.models import ReciboSueldo, TipoConcepto
+from elab_galvez.infrastructure.adapters.pdf_generator.pdf_utils import obtener_imagen_servidor, formatear_moneda, generar_grafico_torta
 
 def generar_cabecera(recibo: ReciboSueldo, estilo_normal, estilo_negrita, estilo_titulo, estilo_tabla, logo_filename=None) -> list:
     """Builds the document header, including employer data and legal metadata."""

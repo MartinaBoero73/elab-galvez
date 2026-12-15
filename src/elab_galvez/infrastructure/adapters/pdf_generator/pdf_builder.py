@@ -2,9 +2,9 @@ from io import BytesIO
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import SimpleDocTemplate
 
-from elab_galvez.domain.models import ReciboSueldo
-from elab_galvez.services.pdf_utils import construir_estilos
-from elab_galvez.services.pdf_sections import (
+from elab_galvez.domain.payroll.models import ReciboSueldo
+from elab_galvez.infrastructure.adapters.pdf_generator.pdf_utils import construir_estilos
+from elab_galvez.infrastructure.adapters.pdf_generator.pdf_sections import (
     generar_cabecera,
     generar_seccion_costo_empleador,
     generar_seccion_detalle_haberes,
