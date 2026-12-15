@@ -2,7 +2,7 @@ from datetime import datetime, date
 from decimal import Decimal
 import re
 
-from elab_galvez.domain.models import (
+from elab_galvez.domain.payroll.models import (
     ReciboSueldo,
     Empleador,
     Empleado,
@@ -13,7 +13,7 @@ from elab_galvez.domain.models import (
     ComposicionSalarial,
     DetalleRubro
 )
-from elab_galvez.parsers.regex_rules import (
+from elab_galvez.infrastructure.adapters.txt_parser.regex_rules import (
     CABECERA_PATTERN,
     MONTO_DETALLE_PATTERN,
     LIMITE_REMUNERATIVO,
