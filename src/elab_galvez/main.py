@@ -1,24 +1,60 @@
+import logging
 import os
-from fastapi import FastAPI
-from elab_galvez.api.routers.routes import web_router, api_router
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-ASSETS_DIR = os.path.abspath(os.path.join(BASE_DIR, "assets"))
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
-# Ensure asset directories exist on server startup
-os.makedirs(os.path.join(ASSETS_DIR, "logos"), exist_ok=True)
-os.makedirs(os.path.join(ASSETS_DIR, "firmas"), exist_ok=True)
+from elab_galvez.domain.exceptions import (
+    ArchivoInvalidoError,
+    ElabGalvezError,
+    InconsistenciaReciboError,
+    ParseoReciboError,
+)
+from elab_galvez.infrastructure.web.routes import api_router, web_router
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+)
+logger = logging.getLogger(__name__)
 
-# ==========================================
-# FASTAPI APPLICATION INSTANCE
-# ==========================================
+IS_PROD = os.getenv("ENVIRONMENT", "development").lower() == "production"
+
 app = FastAPI(
-    title="eLab Gálvez - Payroll API (Local Deploy)",
-    description="Microservice for parsing and generating Argentine payslips on a traditional server.",
-    version="0.1.0"
+    title="eLab Gálvez",
+    docs_url=None if IS_PROD else "/docs",
+    redoc_url=None if IS_PROD else "/redoc",
+    openapi_url=None if IS_PROD else "/openapi.json",
 )
 
-# Attach isolated routers
+
+@app.exception_handler(ArchivoInvalidoError)
+@app.exception_handler(InconsistenciaReciboError)
+async def handle_bad_request_error(request: Request, exc: ElabGalvezError):
+    logger.warning("Domain validation error on %s: %s", request.url.path, exc)
+    return JSONResponse(
+        status_code=400,
+        content={"status": "error", "message": str(exc), "detail": str(exc)},
+    )
+
+
+@app.exception_handler(ParseoReciboError)
+async def handle_parse_error(request: Request, exc: ParseoReciboError):
+    logger.error("Parse error on %s: %s", request.url.path, exc)
+    return JSONResponse(
+        status_code=422,
+        content={"status": "error", "message": str(exc), "detail": str(exc)},
+    )
+
+
+@app.exception_handler(ElabGalvezError)
+async def handle_generic_domain_error(request: Request, exc: ElabGalvezError):
+    logger.error("Unhandled domain error on %s: %s", request.url.path, exc)
+    return JSONResponse(
+        status_code=400,
+        content={"status": "error", "message": str(exc), "detail": str(exc)},
+    )
+
+
 app.include_router(web_router)
 app.include_router(api_router)
