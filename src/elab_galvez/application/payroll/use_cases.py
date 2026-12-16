@@ -2,7 +2,11 @@ import logging
 from io import BytesIO
 
 from elab_galvez.domain.payroll.models import ReciboSueldo
-from elab_galvez.domain.payroll.ports import PayrollParserPort, PdfGeneratorPort
+from elab_galvez.domain.payroll.ports import (
+    AssetsRecibo,
+    PayrollParserPort,
+    PdfGeneratorPort,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -39,13 +43,6 @@ class GenerarReciboPdfUseCase:
     def ejecutar(
         self,
         recibo: ReciboSueldo,
-        logo_filename: str | None = None,
-        firma_emp_filename: str | None = None,
-        firma_trab_filename: str | None = None,
+        assets: AssetsRecibo | None = None,
     ) -> BytesIO:
-        return self._pdf_generator.generar(
-            recibo=recibo,
-            logo_filename=logo_filename,
-            firma_emp_filename=firma_emp_filename,
-            firma_trab_filename=firma_trab_filename,
-        )
+        return self._pdf_generator.generar(recibo=recibo, assets=assets)
