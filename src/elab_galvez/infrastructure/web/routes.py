@@ -1,5 +1,3 @@
-import logging
-import shutil
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Request, UploadFile
@@ -11,47 +9,40 @@ from elab_galvez.application.payroll.use_cases import (
     GenerarReciboPdfUseCase,
     ParsearReciboUseCase,
 )
+from elab_galvez.domain.exceptions import ArchivoInvalidoError
 from elab_galvez.domain.payroll.models import ReciboSueldo
+from elab_galvez.domain.payroll.ports import AssetsRecibo, AssetStoragePort
 from elab_galvez.infrastructure.web.dependencies import (
+    WEB_DIR,
+    get_asset_storage,
     get_generar_pdf_use_case,
     get_parsear_recibo_use_case,
 )
 
-logger = logging.getLogger(__name__)
-
-WEB_DIR = Path(__file__).resolve().parent
-BASE_DIR = WEB_DIR.parents[1]  # src/elab_galvez
-
 templates = Jinja2Templates(directory=str(WEB_DIR / "templates"))
-ASSETS_DIR = BASE_DIR / "assets"
+
+MAX_IMAGE_BYTES = 3 * 1024 * 1024  # 3 MB
+ALLOWED_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg"}
 
 
-def _guardar_temp(archivo: UploadFile | None, subcarpeta: str) -> str | None:
-    """Saves an uploaded image safely into assets/<subcarpeta>."""
+async def _leer_imagen_opcional(archivo: UploadFile | None) -> bytes | None:
     if not archivo or not archivo.filename:
         return None
-    filename = Path(archivo.filename).name
-    destino_dir = ASSETS_DIR / subcarpeta
-    destino_dir.mkdir(parents=True, exist_ok=True)
-    with open(destino_dir / filename, "wb") as buffer:
-        shutil.copyfileobj(archivo.file, buffer)
-    return filename
-
-
-def _listar_imagenes(subcarpeta: str) -> list[str]:
-    ruta = ASSETS_DIR / subcarpeta
-    if not ruta.exists():
-        return []
-    return [
-        f.name
-        for f in ruta.iterdir()
-        if f.is_file() and f.suffix.lower() in {".png", ".jpg", ".jpeg"}
-    ]
+    ext = Path(archivo.filename).suffix.lower()
+    if ext not in ALLOWED_IMAGE_EXTENSIONS:
+        raise ArchivoInvalidoError(
+            f"Formato de imagen no soportado ('{ext}'). Usá PNG o JPG."
+        )
+    data = await archivo.read()
+    if not data:
+        return None
+    if len(data) > MAX_IMAGE_BYTES:
+        raise ArchivoInvalidoError("La imagen supera el tamaño máximo permitido (3 MB).")
+    return data
 
 
 web_router = APIRouter(tags=["Web UI"])
 api_router = APIRouter(prefix="/api/v1", tags=["REST API"])
-
 
 # ==========================================
 # WEB INTERFACE
@@ -101,27 +92,25 @@ async def generar_recibo_pdf(
         nombre_detalle=txt_detalle.filename or "",
         bytes_detalle=await txt_detalle.read(),
     )
-    pdf_buffer = generar_pdf_uc.ejecutar(
-        recibo=recibo,
-        logo_filename=_guardar_temp(logo, "logos"),
-        firma_emp_filename=_guardar_temp(firma_emp, "firmas"),
-        firma_trab_filename=_guardar_temp(firma_trab, "firmas"),
+    assets = AssetsRecibo(
+        logo=await _leer_imagen_opcional(logo),
+        firma_empleador=await _leer_imagen_opcional(firma_emp),
+        firma_trabajador=await _leer_imagen_opcional(firma_trab),
     )
+    pdf_buffer = generar_pdf_uc.ejecutar(recibo=recibo, assets=assets)
     return Response(content=pdf_buffer.getvalue(), media_type="application/pdf")
-
 
 # ==========================================
 # REST API
 # ==========================================
 @api_router.get("/assets/logos")
-def listar_logos():
-    return {"logos": _listar_imagenes("logos")}
+def listar_logos(storage: AssetStoragePort = Depends(get_asset_storage)):
+    return {"logos": storage.listar("logos")}
 
 
 @api_router.get("/assets/firmas")
-def listar_firmas():
-    return {"firmas": _listar_imagenes("firmas")}
-
+def listar_firmas(storage: AssetStoragePort = Depends(get_asset_storage)):
+    return {"firmas": storage.listar("firmas")}
 
 @api_router.post("/recibos/parsear", response_model=ReciboSueldo)
 async def parsear_archivos_txt(
@@ -148,13 +137,14 @@ class GenerarPdfRequest(BaseModel):
 async def generar_pdf_endpoint(
     payload: GenerarPdfRequest,
     generar_pdf_uc: GenerarReciboPdfUseCase = Depends(get_generar_pdf_use_case),
+    storage: AssetStoragePort = Depends(get_asset_storage),
 ):
-    buffer = generar_pdf_uc.ejecutar(
-        recibo=payload.recibo,
-        logo_filename=payload.logo_filename,
-        firma_emp_filename=payload.firma_empleador_filename,
-        firma_trab_filename=payload.firma_empleado_filename,
+    assets = AssetsRecibo(
+        logo=storage.obtener_bytes("logos", payload.logo_filename),
+        firma_empleador=storage.obtener_bytes("firmas", payload.firma_empleador_filename),
+        firma_trabajador=storage.obtener_bytes("firmas", payload.firma_empleado_filename),
     )
+    buffer = generar_pdf_uc.ejecutar(recibo=payload.recibo, assets=assets)
     id_emp = payload.recibo.empleado.id_empleador
     id_leg = payload.recibo.empleado.id_empleado
     return StreamingResponse(
