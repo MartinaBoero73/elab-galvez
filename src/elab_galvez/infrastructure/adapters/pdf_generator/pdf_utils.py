@@ -8,16 +8,15 @@ from reportlab.lib import colors
 
 from elab_galvez.domain.payroll.models import ReciboSueldo
 
-ASSETS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "assets"))
-
-def obtener_imagen_servidor(tipo: str, filename: str | None, max_width: int, max_height: int):
-    """Fetches static image assets (logos, signatures) from the local directory."""
-    if not filename:
+def obtener_imagen_desde_bytes(
+    contenido: bytes | None,
+    max_width: int,
+    max_height: int,
+) -> Image | None:
+    """Builds a ReportLab Image directly from in-memory bytes (no disk I/O)."""
+    if not contenido:
         return None
-    ruta_archivo = os.path.join(ASSETS_DIR, tipo, filename)
-    if os.path.exists(ruta_archivo):
-        return Image(ruta_archivo, width=max_width, height=max_height, kind='proportional')
-    return None
+    return Image(BytesIO(contenido), width=max_width, height=max_height, kind="proportional")
 
 def formatear_moneda(valor) -> str:
     """Formats numeric values to the Argentine currency standard (e.g., $1.000,00)."""
