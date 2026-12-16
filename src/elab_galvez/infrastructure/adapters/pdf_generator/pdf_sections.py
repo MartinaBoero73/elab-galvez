@@ -3,9 +3,9 @@ from reportlab.platypus import Paragraph, Spacer, Table, TableStyle, Image
 from reportlab.lib import colors
 
 from elab_galvez.domain.payroll.models import ReciboSueldo, TipoConcepto
-from elab_galvez.infrastructure.adapters.pdf_generator.pdf_utils import obtener_imagen_servidor, formatear_moneda, generar_grafico_torta
+from elab_galvez.infrastructure.adapters.pdf_generator.pdf_utils import obtener_imagen_desde_bytes, formatear_moneda, generar_grafico_torta
 
-def generar_cabecera(recibo: ReciboSueldo, estilo_normal, estilo_negrita, estilo_titulo, estilo_tabla, logo_filename=None) -> list:
+def generar_cabecera(recibo: ReciboSueldo, estilo_normal, estilo_negrita, estilo_titulo, estilo_tabla, logo_bytes: bytes | None = None) -> list:
     """Builds the document header, including employer data and legal metadata."""
     elementos = []
 
@@ -17,7 +17,7 @@ def generar_cabecera(recibo: ReciboSueldo, estilo_normal, estilo_negrita, estilo
     fecha_aportes_str = f'{recibo.fecha_ultimo_aporte.strftime("%d/%m/%Y")}  PERIODO {up_periodo_str}' if recibo.fecha_ultimo_aporte else ""
     basico_str = formatear_moneda(recibo.sueldo_basico)
     
-    logo_img = obtener_imagen_servidor("logos", logo_filename, max_width=120, max_height=45)
+    logo_img = obtener_imagen_desde_bytes(logo_bytes, 120, 45)
     
     info_empleador = []
     if logo_img:
@@ -262,8 +262,17 @@ def generar_seccion_detalle_haberes(recibo, estilo_tabla, estilo_tabla_negrita, 
     
     return elementos
 
-def generar_seccion_final(recibo, estilo_normal, estilo_negrita, estilo_titulo, firma_emp_filename=None, firma_trab_filename=None) -> list:
+def generar_seccion_final(
+        recibo, 
+        estilo_normal, 
+        estilo_negrita, 
+        estilo_titulo, 
+        firma_emp_bytes: bytes | None = None, 
+        firma_trab_bytes: bytes | None = None
+    ) -> list:
+
     """Builds the footer, appending the composition matrix, pie chart, and legal signatures."""
+    
     elementos = []
     
     elementos.append(Paragraph("<b>DETALLE DE LA COMPOSICIÓN SALARIAL</b>", estilo_negrita))
@@ -314,8 +323,8 @@ def generar_seccion_final(recibo, estilo_normal, estilo_negrita, estilo_titulo, 
         elementos.append(Spacer(1, 5))
         elementos.append(Paragraph(f"{recibo.texto_ad}", estilo_normal))
 
-    img_firma_trab = obtener_imagen_servidor("firmas", firma_trab_filename, max_width=120, max_height=50) or Spacer(1, 50)
-    img_firma_emp = obtener_imagen_servidor("firmas", firma_emp_filename, max_width=120, max_height=50) or Spacer(1, 50)
+    img_firma_trab = obtener_imagen_desde_bytes(firma_emp_bytes, max_width=120, max_height=50) or Spacer(1, 50)
+    img_firma_emp = obtener_imagen_desde_bytes(firma_trab_bytes,  max_width=120, max_height=50) or Spacer(1, 50)
     
     datos_firmas = [
         [img_firma_trab, img_firma_emp],
