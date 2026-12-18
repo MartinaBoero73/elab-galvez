@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eLab Gálvez — Recibos de Sueldo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body class="page-landing">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        eLab Gálvez
+      </a>
+
+      {% if user %}
+        <a href="/app" class="nav-link">Ir al panel ({{ user.nombre }}) &rarr;</a>
+      {% else %}
+        <a href="/login" class="nav-link">Ingresar &rarr;</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="kicker">Normativa vigente · Ley 20.744 / Decreto 407/26</p>
+      <h1>Armá tus <em>recibos de sueldo</em> conforme a la ley vigente.</h1>
+      <p class="hero-lead">
+        Validá tus liquidaciones de haberes, incorporá el desglose visual de costos laborales
+        y exportá recibos en PDF listos para entregar, con logo y firmas.
+      </p>
+      <div class="actions">
+        <a href="{{ '/app' if user else '/login' }}" class="btn btn-primary">
+          {{ 'Abrir panel de trabajo' if user else 'Ingresar al sistema' }}
+        </a>
+        <a
+          href="mailto:martinaboero73@gmail.com?subject=Solicitud%20de%20alta%20-%20eLab%20G%C3%A1lvez"
+          class="btn btn-outline"
+        >
+          Solicitar alta
+        </a>
+      </div>
+    </section>
+
+    <section class="demo-section" aria-label="Ejemplo de recibo generado">
+      <div class="demo-header">
+        <div>
+          <p class="kicker">Documento de muestra · Formato A4</p>
+          <h2 class="demo-title">Así se ve el recibo emitido</h2>
+        </div>
+        <a
+          href="/static/demo/recibo-ejemplo.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-link"
+        >
+          Abrir PDF original &nearr;
+        </a>
+      </div>
+
+      <figure class="demo-frame">
+        <a
+          href="/static/demo/recibo-ejemplo.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="demo-sheet-link"
+          title="Abrir PDF en tamaño real"
+        >
+          <img
+            src="/static/demo/recibo-ejemplo.webp"
+            alt="Ejemplo de recibo de sueldo generado por eLab Gálvez con desglose de haberes, gráfico de torta y firmas"
+            class="demo-sheet"
+            loading="lazy"
+          />
+        </a>
+        <figcaption class="demo-caption">
+          Liquidación ficticia generada con el motor de eLab Gálvez. Hacé clic en la hoja para abrir el PDF.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="specs" aria-label="Capacidades del sistema">
+      <div class="spec-row">
+        <span class="spec-index">01</span>
+        <h2 class="spec-title">Validaciones y cumplimiento legal</h2>
+        <p class="spec-desc">
+          Controla la consistencia de cada liquidación antes de emitirla, respetando la estructura y los conceptos exigidos por la Ley 20.744 y el Decreto 407/26.
+        </p>
+      </div>
+      <div class="spec-row">
+        <span class="spec-index">02</span>
+        <h2 class="spec-title">Composición salarial y gráfico de torta</h2>
+        <p class="spec-desc">
+          Detalla haberes, descuentos, sueldo neto de bolsillo y contribuciones patronales, acompañados por un gráfico de torta que resume la distribución del costo laboral.
+        </p>
+      </div>
+      <div class="spec-row">
+        <span class="spec-index">03</span>
+        <h2 class="spec-title">Exportación en PDF con logo y firmas</h2>
+        <p class="spec-desc">
+          Genera el recibo listo para imprimir o archivar incorporando el logo de la empresa y las firmas del empleador y del trabajador.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>eLab Gálvez</span>
+      <span>Acceso restringido a operadores habilitados</span>
+    </div>
+  </footer>
+</body>
+</html>
