@@ -1,59 +1,59 @@
-C:\SUELDOS\GRAFICOS\163.jpg                                 LOGO EMPRESA
-LICENCIA ANUAL 2025                                         PERIODO
-OCTUBRE 2026                                                PERIODO IMPUTADO
-River Plei                                                  EMPLEADOR
-Avda. Jorge Newbery KM 29.300,Ezeiza                        DOMICILIO
-30-88888888-2                                               CUIT
-051                                                         LEGAJO
-DEMICHELIS Martín                                           NOMBRE
-03/03/2022                                                  FECHA INGRESO
-DNI-20.000.000                                              DOCUMENTO
-20-20000000-5                                               CUIL
-03/03/2022                                                  FECHA REAL
-Director Técnico                                            CATEGORIA
-Director Técnico En Planta                                  CALIFICAC.PROFESIONAL
-08/10/2026                                                  FECHA ULTIMO APORTE
-SETIEMBRE 2026                                              ULTIMO PERIODO
-INTERBANKING                                                BANCO DEPOSITO
-2422374,00                                                  BASICO POR MES
+C:\SUELDOS\GRAFICOS\logo_demo.png                           LOGO EMPRESA
+NOVIEMBRE 2026                                              PERIODO
+NOVIEMBRE 2026                                              PERIODO IMPUTADO
+Monumental Servicios S.A.                                   EMPLEADOR
+Av. Pres. Figueroa Alcorta 7597, CABA                       DOMICILIO
+30-71901918-4                                               CUIT
+009                                                         LEGAJO
+LABRUNA Ángel                                               NOMBRE
+09/12/2018                                                  FECHA INGRESO
+DNI-29.122.018                                              DOCUMENTO
+20-29122018-6                                               CUIL
+09/12/2018                                                  FECHA REAL
+Coordinador Técnico                                         CATEGORIA
+Coordinador de Operaciones                                  CALIFICAC.PROFESIONAL
+10/11/2026                                                  FECHA ULTIMO APORTE
+OCTUBRE 2026                                                ULTIMO PERIODO
+BANCO NACION ARGENTINA                                      BANCO DEPOSITO
+2000000,00                                                  BASICO POR MES
 MENSUAL                                                     FORMA LIQUIDACION
      10,77                                                  PORCENTAJE JUBILACION
-2689236,86                                                  BASE JUBILACION
- 289630,81                                                  CONTRIBUCIONES JUBILACION
+2340000,00                                                  BASE JUBILACION
+ 252018,00                                                  CONTRIBUCIONES JUBILACION
       1,59                                                  PORCENTAJE LEY 19032
-2689237,11                                                  BASE LEY 19032
-  42758,87                                                  CONTRIBUCIONES LEY 19032
+2340000,00                                                  BASE LEY 19032
+  37206,00                                                  CONTRIBUCIONES LEY 19032
       4,70                                                  PORCENTAJE CASFEC
-2689236,81                                                  BASE CASFEC
- 126394,13                                                  CONTRIBUCIONES CASFEC
+2340000,00                                                  BASE CASFEC
+ 109980,00                                                  CONTRIBUCIONES CASFEC
       0,94                                                  PORCENTAJE FDO.NAC.EMPLEO
-2689237,23                                                  BASE FDO.NAC.EMPLEO
-  25278,83                                                  CONTRIBUCIONES FDO.NAC.MPLEO
+2340000,00                                                  BASE FDO.NAC.EMPLEO
+  21996,00                                                  CONTRIBUCIONES FDO.NAC.MPLEO
       6,00                                                  PORCENTAJE OBRA SOCIAL
-2689236,83                                                  BASE OBRA SOCIAL 
- 161354,21                                                  CONTRIBUCIONES OBRA SOCIAL
-      7,20                                                  PORCENTAJE ART.
- 193625,05                                                  CONTRIBUCIONES ART. Y SCVO.
-  26892,37                                                  CONTRIBUCIONES DERIVADAS DEL CCT.
- 865934,27                                                  SUBTOTAL CONTRIBUCIONES EMPLEADOR
-2124497,13                                                  SUELDO NETO DE BOLSILLO
- 134461,84                                                  TOTAL COSTO SINDICAL 
-  26892,37                                                  COSTO SINDICAL EMPLEADOR
- 107569,47                                                  COSTO SINDICAL TRABAJADOR
- 585446,87                                                  TOTAL SEGURIDAD SOCIAL
- 289630,81                                                  SEG.SOCIAL EMPLEADOR
- 295816,06                                                  SEG.SOCIAL TRABAJADOR
- 217828,19                                                  TOTAL OBRA SOCIAL
- 137151,08                                                  OBRA SOCIAL EMPLEADOR
-  80677,11                                                  OBRA SOCIAL TRABAJADOR
- 123435,98                                                  TOTAL COSTO INSSJP
-  42758,87                                                  INSSJP. EMPLEADOR
-  80677,11                                                  INSSJP. TRABAJADOR
- 193625,05                                                  TOTAL COSTO ART.
- 193625,05                                                  ART. EMPLEADOR
+2340000,00                                                  BASE OBRA SOCIAL 
+ 140400,00                                                  CONTRIBUCIONES OBRA SOCIAL
+      3,00                                                  PORCENTAJE ART.
+  70200,00                                                  CONTRIBUCIONES ART. Y SCVO.
+  23400,00                                                  CONTRIBUCIONES DERIVADAS DEL CCT.
+ 655200,00                                                  SUBTOTAL CONTRIBUCIONES EMPLEADOR
+1895400,00                                                  SUELDO NETO DE BOLSILLO
+  70200,00                                                  TOTAL COSTO SINDICAL 
+  23400,00                                                  COSTO SINDICAL EMPLEADOR
+  46800,00                                                  COSTO SINDICAL TRABAJADOR
+ 509418,00                                                  TOTAL SEGURIDAD SOCIAL
+ 252018,00                                                  SEG.SOCIAL EMPLEADOR
+ 257400,00                                                  SEG.SOCIAL TRABAJADOR
+ 210600,00                                                  TOTAL OBRA SOCIAL
+ 140400,00                                                  OBRA SOCIAL EMPLEADOR
+  70200,00                                                  OBRA SOCIAL TRABAJADOR
+ 107406,00                                                  TOTAL COSTO INSSJP
+  37206,00                                                  INSSJP. EMPLEADOR
+  70200,00                                                  INSSJP. TRABAJADOR
+  70200,00                                                  TOTAL COSTO ART.
+  70200,00                                                  ART. EMPLEADOR
       0,00                                                  TOTAL COSTO SCVO.
       0,00                                                  SCVO. EMPLEADOR
-dos millones ciento veinticuatro mil cuatrocientos noventa y siete Pesos con 
-trece centavos.-                                            IMPORTE EN LETRAS
-0088888888888888882388                                      ACREDITADO EN CBU
-                                                            TEXTO
+un millón ochocientos noventa y cinco mil cuatrocientos Pesos con 
+cero centavos.-                                             IMPORTE EN LETRAS
+0110009120001901201809                                      ACREDITADO EN CBU
+Comprobante de demostración - Datos ficticios.              TEXTO
