@@ -2,24 +2,24 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
-from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
 from elab_galvez.application.payroll.use_cases import (
     GenerarReciboPdfUseCase,
     ParsearReciboUseCase,
 )
+from elab_galvez.domain.auth.models import Usuario
 from elab_galvez.domain.exceptions import ArchivoInvalidoError
 from elab_galvez.domain.payroll.models import ReciboSueldo
 from elab_galvez.domain.payroll.ports import AssetsRecibo, AssetStoragePort
 from elab_galvez.infrastructure.web.dependencies import (
-    WEB_DIR,
     get_asset_storage,
+    get_current_user,
     get_generar_pdf_use_case,
+    get_optional_user,
     get_parsear_recibo_use_case,
+    templates,
 )
-
-templates = Jinja2Templates(directory=str(WEB_DIR / "templates"))
 
 MAX_IMAGE_BYTES = 3 * 1024 * 1024  # 3 MB
 ALLOWED_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg"}
@@ -42,20 +42,45 @@ async def _leer_imagen_opcional(archivo: UploadFile | None) -> bytes | None:
 
 
 web_router = APIRouter(tags=["Web UI"])
-api_router = APIRouter(prefix="/api/v1", tags=["REST API"])
+api_router = APIRouter(
+    prefix="/api/v1",
+    tags=["REST API"],
+    dependencies=[Depends(get_current_user)],
+)
+
 
 # ==========================================
-# WEB INTERFACE
+# WEB INTERFACE (PUBLIC + PROTECTED)
 # ==========================================
 @web_router.get("/", response_class=HTMLResponse)
-async def leer_interfaz(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html")
+async def landing(
+    request: Request,
+    user: Usuario | None = Depends(get_optional_user),
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="landing.html",
+        context={"user": user},
+    )
+
+
+@web_router.get("/app", response_class=HTMLResponse)
+async def leer_interfaz(
+    request: Request,
+    user: Usuario = Depends(get_current_user),
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"user": user},
+    )
 
 
 @web_router.post("/api/verificar")
 async def verificar_modelo(
     txt_cabecera: UploadFile = File(...),
     txt_detalle: UploadFile = File(...),
+    _user: Usuario = Depends(get_current_user),
     parsear_uc: ParsearReciboUseCase = Depends(get_parsear_recibo_use_case),
 ):
     recibo = parsear_uc.ejecutar(
@@ -83,6 +108,7 @@ async def generar_recibo_pdf(
     logo: UploadFile | None = File(None),
     firma_emp: UploadFile | None = File(None),
     firma_trab: UploadFile | None = File(None),
+    _user: Usuario = Depends(get_current_user),
     parsear_uc: ParsearReciboUseCase = Depends(get_parsear_recibo_use_case),
     generar_pdf_uc: GenerarReciboPdfUseCase = Depends(get_generar_pdf_use_case),
 ):
@@ -100,8 +126,9 @@ async def generar_recibo_pdf(
     pdf_buffer = generar_pdf_uc.ejecutar(recibo=recibo, assets=assets)
     return Response(content=pdf_buffer.getvalue(), media_type="application/pdf")
 
+
 # ==========================================
-# REST API
+# REST API (PROTECTED BY api_router)
 # ==========================================
 @api_router.get("/assets/logos")
 def listar_logos(storage: AssetStoragePort = Depends(get_asset_storage)):
@@ -111,6 +138,7 @@ def listar_logos(storage: AssetStoragePort = Depends(get_asset_storage)):
 @api_router.get("/assets/firmas")
 def listar_firmas(storage: AssetStoragePort = Depends(get_asset_storage)):
     return {"firmas": storage.listar("firmas")}
+
 
 @api_router.post("/recibos/parsear", response_model=ReciboSueldo)
 async def parsear_archivos_txt(
