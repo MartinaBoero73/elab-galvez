@@ -323,8 +323,8 @@ def generar_seccion_final(
         elementos.append(Spacer(1, 5))
         elementos.append(Paragraph(f"{recibo.texto_ad}", estilo_normal))
 
-    img_firma_trab = obtener_imagen_desde_bytes(firma_emp_bytes, max_width=120, max_height=50) or Spacer(1, 50)
-    img_firma_emp = obtener_imagen_desde_bytes(firma_trab_bytes,  max_width=120, max_height=50) or Spacer(1, 50)
+    img_firma_trab = obtener_imagen_desde_bytes(firma_trab_bytes, max_width=120, max_height=50) or Spacer(1, 50)
+    img_firma_emp = obtener_imagen_desde_bytes(firma_emp_bytes, max_width=120, max_height=50) or Spacer(1, 50)
     
     datos_firmas = [
         [img_firma_trab, img_firma_emp],
