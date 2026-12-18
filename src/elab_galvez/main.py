@@ -1,16 +1,25 @@
 import logging
-import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from elab_galvez.domain.exceptions import (
     ArchivoInvalidoError,
     ElabGalvezError,
     InconsistenciaReciboError,
     ParseoReciboError,
+    TokenInvalidoError,
 )
+from elab_galvez.infrastructure.adapters.persistence.database import init_db
+from elab_galvez.infrastructure.web.auth_router import auth_router
+from fastapi.staticfiles import StaticFiles
+from elab_galvez.infrastructure.web.dependencies import IS_PROD, SESSION_COOKIE_NAME, WEB_DIR
 from elab_galvez.infrastructure.web.routes import api_router, web_router
+
+import mimetypes
+
+
 
 logging.basicConfig(
     level=logging.INFO,
@@ -18,14 +27,33 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-IS_PROD = os.getenv("ENVIRONMENT", "development").lower() == "production"
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    yield
+
+mimetypes.add_type("text/css", ".css")
 app = FastAPI(
     title="eLab Gálvez",
+    lifespan=lifespan,
     docs_url=None if IS_PROD else "/docs",
     redoc_url=None if IS_PROD else "/redoc",
     openapi_url=None if IS_PROD else "/openapi.json",
 )
+
+app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
+
+@app.exception_handler(TokenInvalidoError)
+async def handle_auth_error(request: Request, exc: TokenInvalidoError):
+    if request.url.path.startswith("/api"):
+        return JSONResponse(
+            status_code=401,
+            content={"status": "error", "message": str(exc), "detail": str(exc)},
+        )
+    response = RedirectResponse(url="/login", status_code=303)
+    response.delete_cookie(SESSION_COOKIE_NAME)
+    return response
 
 
 @app.exception_handler(ArchivoInvalidoError)
@@ -56,5 +84,6 @@ async def handle_generic_domain_error(request: Request, exc: ElabGalvezError):
     )
 
 
+app.include_router(auth_router)
 app.include_router(web_router)
 app.include_router(api_router)
