@@ -1,0 +1,27 @@
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from elab_galvez.domain.auth.models import Usuario
+from elab_galvez.infrastructure.adapters.persistence.orm_models import UserORM
+
+
+class SqlAlchemyUserRepository:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def obtener_por_email(self, email: str) -> Usuario | None:
+        stmt = select(UserORM).where(UserORM.email == email.strip().lower())
+        row = self._session.scalar(stmt)
+        return row.to_domain() if row else None
+
+    def obtener_por_id(self, user_id: UUID) -> Usuario | None:
+        row = self._session.get(UserORM, user_id)
+        return row.to_domain() if row else None
+
+    def guardar(self, usuario: Usuario) -> Usuario:
+        orm_obj = self._session.merge(UserORM.from_domain(usuario))
+        self._session.commit()
+        self._session.refresh(orm_obj)
+        return orm_obj.to_domain()
