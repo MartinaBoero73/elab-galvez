@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 
 from elab_galvez.domain.exceptions import (
     ArchivoInvalidoError,
+    CambioPasswordRequeridoError,
     ElabGalvezError,
     InconsistenciaReciboError,
     ParseoReciboError,
@@ -55,6 +56,17 @@ async def handle_auth_error(request: Request, exc: TokenInvalidoError):
     response.delete_cookie(SESSION_COOKIE_NAME)
     return response
 
+@app.exception_handler(CambioPasswordRequeridoError)
+async def handle_password_change_required(
+    request: Request,
+    exc: CambioPasswordRequeridoError,
+):
+    if request.url.path.startswith("/api"):
+        return JSONResponse(
+            status_code=403,
+            content={"status": "error", "message": str(exc), "detail": str(exc)},
+        )
+    return RedirectResponse(url="/account/password", status_code=303)
 
 @app.exception_handler(ArchivoInvalidoError)
 @app.exception_handler(InconsistenciaReciboError)
