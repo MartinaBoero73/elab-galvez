@@ -8,13 +8,20 @@ from fastapi import Depends, Request
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
-from elab_galvez.application.auth.use_cases import LoginUseCase
+from elab_galvez.application.auth.use_cases import (
+    CambiarPasswordUseCase,
+    LoginUseCase,
+    ResetearPasswordUseCase
+)
 from elab_galvez.application.payroll.use_cases import (
     GenerarReciboPdfUseCase,
     ParsearReciboUseCase,
 )
 from elab_galvez.domain.auth.models import Usuario
-from elab_galvez.domain.exceptions import TokenInvalidoError
+from elab_galvez.domain.exceptions import (
+    CambioPasswordRequeridoError,
+    TokenInvalidoError,
+)
 from elab_galvez.infrastructure.adapters.pdf_generator.adapter import (
     ReportLabPdfGenerator,
 )
@@ -78,6 +85,26 @@ def get_login_use_case(db: Session = Depends(get_db)) -> LoginUseCase:
     )
 
 
+def get_cambiar_password_use_case(
+    db: Session = Depends(get_db),
+) -> CambiarPasswordUseCase:
+    return CambiarPasswordUseCase(
+        user_repo=SqlAlchemyUserRepository(db),
+        hasher=Argon2PasswordHasher(),
+        token_provider=get_token_provider(),
+    )
+
+
+def get_resetear_password_use_case(
+    db: Session = Depends(get_db),
+) -> ResetearPasswordUseCase:
+    return ResetearPasswordUseCase(
+        user_repo=SqlAlchemyUserRepository(db),
+        hasher=Argon2PasswordHasher(),
+        token_provider=get_token_provider(),
+    )
+
+
 def get_current_user(
     request: Request,
     db: Session = Depends(get_db),
@@ -86,11 +113,21 @@ def get_current_user(
     if not token:
         raise TokenInvalidoError("Debés iniciar sesión para acceder.")
 
-    user_id = get_token_provider().validar_token_sesion(token)
+    user_id, token_version = get_token_provider().validar_token_sesion(token)
     usuario = SqlAlchemyUserRepository(db).obtener_por_id(user_id)
-    if not usuario or not usuario.is_active:
-        raise TokenInvalidoError("Sesión inválida o cuenta deshabilitada.")
+
+    if not usuario or not usuario.is_active or usuario.token_version != token_version:
+        raise TokenInvalidoError("Sesión inválida o vencida.")
+
     return usuario
+
+
+def get_verified_user(user: Usuario = Depends(get_current_user)) -> Usuario:
+    if user.must_change_password:
+        raise CambioPasswordRequeridoError(
+            "Debés definir una contraseña propia antes de continuar."
+        )
+    return user
 
 
 def get_optional_user(
