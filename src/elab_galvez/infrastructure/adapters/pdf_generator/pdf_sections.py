@@ -213,10 +213,12 @@ def generar_seccion_detalle_haberes(recibo, estilo_tabla, estilo_tabla_negrita, 
     num_filas = len(datos_tabla)
     
     datos_tabla.append([
-        "", Paragraph("<b>SUBTOTALES</b>", estilo_tabla_negrita_der), "",
+        Paragraph("", estilo_tabla_negrita_der),
+        Paragraph("<b>SUBTOTALES</b>", estilo_tabla_negrita_der),
+        Paragraph("", estilo_tabla_negrita_der),
         Paragraph(f"<b>{formatear_moneda(recibo.total_remunerativo)}</b>", estilo_tabla_negrita_der),
         Paragraph(f"<b>{formatear_moneda(recibo.total_descuentos)}</b>", estilo_tabla_negrita_der),
-        Paragraph(f"<b>{formatear_moneda(recibo.total_no_remunerativo)}</b>", estilo_tabla_negrita_der)
+        Paragraph(f"<b>{formatear_moneda(recibo.total_no_remunerativo)}</b>", estilo_tabla_negrita_der),
     ])
     
     estilos_tabla = [
