@@ -7,12 +7,19 @@ from elab_galvez.domain.auth.models import Usuario
 class UserRepositoryPort(Protocol):
     def obtener_por_email(self, email: str) -> Usuario | None: ...
     def obtener_por_id(self, user_id: UUID) -> Usuario | None: ...
+    def listar_todos(self) -> list[Usuario]: ...
     def guardar(self, usuario: Usuario) -> Usuario: ...
     def actualizar_password(
         self,
         user_id: UUID,
         password_hash: str,
         must_change_password: bool,
+        nuevo_token_version: int,
+    ) -> None: ...
+    def actualizar_estado(
+        self,
+        user_id: UUID,
+        is_active: bool,
         nuevo_token_version: int,
     ) -> None: ...
 
