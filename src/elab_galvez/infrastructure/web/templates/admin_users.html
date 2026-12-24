@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administración de usuarios — eLab Gálvez</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body class="page-landing">
+  <header class="topbar">
+    <div class="topbar-wide">
+      <div style="display: flex; align-items: baseline;">
+        <a href="/app" class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          eLab Gálvez
+        </a>
+        <span class="brand-sub">Administración</span>
+      </div>
+
+      <div class="topbar-user">
+        <span class="user-tag">{{ user.nombre }}</span>
+        <a href="/app" class="nav-link">&larr; Volver al panel</a>
+        <form method="post" action="/logout">
+          <button type="submit" class="btn-link-muted">Cerrar sesión</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <div class="admin-head">
+      <p class="kicker">Acceso cerrado · Gestión de operadores</p>
+      <h1>Usuarios habilitados</h1>
+    </div>
+
+    {% if error %}
+      <div class="alert" role="alert">{{ error }}</div>
+    {% endif %}
+
+    {% if notice %}
+      <div class="alert alert-success" role="status">{{ notice }}</div>
+    {% endif %}
+
+    {% if generated_link %}
+      <section class="link-box" aria-label="Enlace de un solo uso">
+        <div class="link-box-meta">
+          <span class="kicker">{{ generated_label }}</span>
+          <span class="user-tag">{{ generated_for }}</span>
+        </div>
+        <div class="link-box-row">
+          <input
+            type="text"
+            id="generated-link-input"
+            value="{{ generated_link }}"
+            readonly
+            class="link-input"
+          />
+          <button type="button" id="btn-copy-link" class="btn btn-primary" onclick="copiarLink()">
+            Copiar enlace
+          </button>
+        </div>
+      </section>
+    {% endif %}
+
+    <!-- ALTA DE USUARIO -->
+    <section class="admin-card">
+      <h2 class="admin-section-title">Dar de alta usuario</h2>
+      <p class="admin-section-desc">
+        Crea la cuenta y genera un enlace de activación de 24 hs para que la persona defina su propia contraseña.
+      </p>
+
+      <form method="post" action="/admin/usuarios" class="admin-create-form">
+        <div class="field">
+          <label for="nombre">Nombre completo</label>
+          <input id="nombre" name="nombre" type="text" required placeholder="Ej. María Gómez" />
+        </div>
+
+        <div class="field">
+          <label for="email">Correo electrónico</label>
+          <input id="email" name="email" type="email" required placeholder="maria@estudio.com" />
+        </div>
+
+        <div class="field">
+          <label for="rol">Rol</label>
+          <select id="rol" name="rol" class="select-input">
+            <option value="operador" selected>Operador</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+
+        <div class="admin-create-submit">
+          <button type="submit" class="btn btn-primary btn-full">Crear y generar enlace</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- LISTADO DE USUARIOS -->
+    <section class="admin-card">
+      <div class="admin-table-head">
+        <h2 class="admin-section-title">Cuentas registradas</h2>
+        <span class="user-tag">{{ users | length }} total</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th style="text-align: right;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td>
+                  <div class="table-user-name">
+                    {{ u.nombre }}
+                    {% if u.id == user.id %}<span class="self-tag">vos</span>{% endif %}
+                  </div>
+                  <div class="table-user-email">{{ u.email }}</div>
+                </td>
+                <td>
+                  <span class="mono-badge">{{ u.rol.value }}</span>
+                </td>
+                <td>
+                  {% if not u.is_active %}
+                    <span class="status-pill status-off">Deshabilitado</span>
+                  {% elif u.must_change_password %}
+                    <span class="status-pill status-pending">Pendiente de clave</span>
+                  {% else %}
+                    <span class="status-pill status-ok">Activo</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="table-actions">
+                    {% if u.is_active %}
+                      <form method="post" action="/admin/usuarios/{{ u.id }}/reset-link">
+                        <button type="submit" class="btn-link-muted">Link de reseteo</button>
+                      </form>
+                    {% endif %}
+
+                    {% if u.id != user.id %}
+                      <form method="post" action="/admin/usuarios/{{ u.id }}/toggle-active">
+                        <button type="submit" class="btn-link-muted">
+                          {{ 'Deshabilitar' if u.is_active else 'Habilitar' }}
+                        </button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    async function copiarLink() {
+      const input = document.getElementById("generated-link-input");
+      const btn = document.getElementById("btn-copy-link");
+      try {
+        await navigator.clipboard.writeText(input.value);
+      } catch (_err) {
+        input.select();
+        document.execCommand("copy");
+      }
+      btn.textContent = "Copiado ✓";
+      setTimeout(() => {
+        btn.textContent = "Copiar enlace";
+      }, 2000);
+    }
+  </script>
+</body>
+</html>
