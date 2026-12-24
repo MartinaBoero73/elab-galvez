@@ -11,12 +11,14 @@ from elab_galvez.domain.exceptions import (
     InconsistenciaReciboError,
     ParseoReciboError,
     TokenInvalidoError,
+    PermisoDenegadoError
 )
 from elab_galvez.infrastructure.adapters.persistence.database import init_db
 from elab_galvez.infrastructure.web.auth_router import auth_router
 from fastapi.staticfiles import StaticFiles
 from elab_galvez.infrastructure.web.dependencies import IS_PROD, SESSION_COOKIE_NAME, WEB_DIR
 from elab_galvez.infrastructure.web.routes import api_router, web_router
+from elab_galvez.infrastructure.web.admin_router import admin_router
 
 import mimetypes
 
@@ -68,6 +70,15 @@ async def handle_password_change_required(
         )
     return RedirectResponse(url="/account/password", status_code=303)
 
+@app.exception_handler(PermisoDenegadoError)
+async def handle_forbidden(request: Request, exc: PermisoDenegadoError):
+    if request.url.path.startswith("/api"):
+        return JSONResponse(
+            status_code=403,
+            content={"status": "error", "message": str(exc), "detail": str(exc)},
+        )
+    return RedirectResponse(url="/app", status_code=303)
+
 @app.exception_handler(ArchivoInvalidoError)
 @app.exception_handler(InconsistenciaReciboError)
 async def handle_bad_request_error(request: Request, exc: ElabGalvezError):
@@ -99,3 +110,4 @@ async def handle_generic_domain_error(request: Request, exc: ElabGalvezError):
 app.include_router(auth_router)
 app.include_router(web_router)
 app.include_router(api_router)
+app.include_router(admin_router)

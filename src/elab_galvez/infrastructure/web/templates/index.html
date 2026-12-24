@@ -27,6 +27,9 @@
         {% if user %}
           <span class="user-tag">{{ user.nombre }}</span>
         {% endif %}
+        {% if user and user.rol.value == "admin" %}
+          <a href="/admin/usuarios" class="nav-link">Admin</a>
+        {% endif %}
         <a href="/account/password" class="nav-link">Contraseña</a>
         <form method="post" action="/logout">
           <button type="submit" class="btn-link-muted">Cerrar sesión</button>

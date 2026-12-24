@@ -11,7 +11,11 @@ from sqlalchemy.orm import Session
 from elab_galvez.application.auth.use_cases import (
     CambiarPasswordUseCase,
     LoginUseCase,
-    ResetearPasswordUseCase
+    ResetearPasswordUseCase,
+    CambiarEstadoUsuarioUseCase,
+    GenerarTokenReseteoUseCase,
+    InvitarUsuarioUseCase,
+    ListarUsuariosUseCase 
 )
 from elab_galvez.application.payroll.use_cases import (
     GenerarReciboPdfUseCase,
@@ -21,6 +25,7 @@ from elab_galvez.domain.auth.models import Usuario
 from elab_galvez.domain.exceptions import (
     CambioPasswordRequeridoError,
     TokenInvalidoError,
+    PermisoDenegadoError
 )
 from elab_galvez.infrastructure.adapters.pdf_generator.adapter import (
     ReportLabPdfGenerator,
@@ -138,3 +143,39 @@ def get_optional_user(
         return get_current_user(request, db)
     except TokenInvalidoError:
         return None
+
+def get_admin_user(user: Usuario = Depends(get_verified_user)) -> Usuario:
+    if user.rol.value != "admin":
+        raise PermisoDenegadoError("Se requieren permisos de administrador.")
+    return user
+
+
+def get_listar_usuarios_use_case(
+    db: Session = Depends(get_db),
+) -> ListarUsuariosUseCase:
+    return ListarUsuariosUseCase(user_repo=SqlAlchemyUserRepository(db))
+
+
+def get_invitar_usuario_use_case(
+    db: Session = Depends(get_db),
+) -> InvitarUsuarioUseCase:
+    return InvitarUsuarioUseCase(
+        user_repo=SqlAlchemyUserRepository(db),
+        hasher=Argon2PasswordHasher(),
+        token_provider=get_token_provider(),
+    )
+
+
+def get_generar_token_reseteo_use_case(
+    db: Session = Depends(get_db),
+) -> GenerarTokenReseteoUseCase:
+    return GenerarTokenReseteoUseCase(
+        user_repo=SqlAlchemyUserRepository(db),
+        token_provider=get_token_provider(),
+    )
+
+
+def get_cambiar_estado_usuario_use_case(
+    db: Session = Depends(get_db),
+) -> CambiarEstadoUsuarioUseCase:
+    return CambiarEstadoUsuarioUseCase(user_repo=SqlAlchemyUserRepository(db))

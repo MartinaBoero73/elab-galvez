@@ -35,3 +35,6 @@ class CambioPasswordRequeridoError(ElabGalvezError):
 
 class PasswordInvalidaError(ElabGalvezError):
     """La contraseña no cumple los requisitos mínimos o no coincide."""
+
+class PermisoDenegadoError(ElabGalvezError):
+    """El usuario autenticado no tiene permisos suficientes para esta acción."""

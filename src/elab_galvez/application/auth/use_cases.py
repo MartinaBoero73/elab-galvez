@@ -1,4 +1,5 @@
-from uuid import uuid4
+import secrets
+from uuid import UUID, uuid4
 
 from elab_galvez.domain.auth.models import RolUsuario, Usuario
 from elab_galvez.domain.auth.ports import (
@@ -190,3 +191,78 @@ class ResetearPasswordUseCase:
             must_change_password=False,
             nuevo_token_version=usuario.token_version + 1,
         )
+
+class ListarUsuariosUseCase:
+    def __init__(self, user_repo: UserRepositoryPort) -> None:
+        self._user_repo = user_repo
+
+    def ejecutar(self) -> list[Usuario]:
+        return self._user_repo.listar_todos()
+
+
+class InvitarUsuarioUseCase:
+    def __init__(
+        self,
+        user_repo: UserRepositoryPort,
+        hasher: PasswordHasherPort,
+        token_provider: TokenProviderPort,
+    ) -> None:
+        self._user_repo = user_repo
+        self._hasher = hasher
+        self._token_provider = token_provider
+
+    def ejecutar(
+        self,
+        email: str,
+        nombre: str,
+        rol: RolUsuario = RolUsuario("operador"),
+        minutos_expiracion: int = 1440,
+    ) -> tuple[Usuario, str]:
+        email_norm = email.strip().lower()
+        nombre_limpio = nombre.strip()
+        if not email_norm or "@" not in email_norm:
+            raise ElabGalvezError("Ingresá un correo electrónico válido.")
+        if not nombre_limpio:
+            raise ElabGalvezError("El nombre no puede estar vacío.")
+        if self._user_repo.obtener_por_email(email_norm):
+            raise ElabGalvezError(f"Ya existe un usuario con el correo '{email_norm}'.")
+
+        usuario = Usuario(
+            id=uuid4(),
+            email=email_norm,
+            nombre=nombre_limpio,
+            password_hash=self._hasher.hash(secrets.token_urlsafe(32)),
+            rol=rol,
+            is_active=True,
+            must_change_password=True,
+            token_version=0,
+        )
+        creado = self._user_repo.guardar(usuario)
+        token = self._token_provider.crear_token_reseteo(
+            user_id=creado.id,
+            token_version=creado.token_version,
+            minutos_expiracion=minutos_expiracion,
+        )
+        return creado, token
+
+
+class CambiarEstadoUsuarioUseCase:
+    def __init__(self, user_repo: UserRepositoryPort) -> None:
+        self._user_repo = user_repo
+
+    def ejecutar(self, target_user_id: UUID, admin_user_id: UUID) -> Usuario:
+        if target_user_id == admin_user_id:
+            raise ElabGalvezError("No podés deshabilitar tu propia cuenta.")
+
+        usuario = self._user_repo.obtener_por_id(target_user_id)
+        if not usuario:
+            raise ElabGalvezError("El usuario indicado no existe.")
+
+        nuevo_estado = not usuario.is_active
+        self._user_repo.actualizar_estado(
+            user_id=usuario.id,
+            is_active=nuevo_estado,
+            nuevo_token_version=usuario.token_version + 1,
+        )
+        actualizado = self._user_repo.obtener_por_id(usuario.id)
+        return actualizado or usuario
