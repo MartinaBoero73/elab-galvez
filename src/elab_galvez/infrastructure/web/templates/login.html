@@ -29,6 +29,10 @@
       <h1>Iniciar sesión</h1>
       <p class="auth-subtitle">Ingresá con tu cuenta habilitada.</p>
 
+      {% if notice %}
+        <div class="alert alert-success" role="status">{{ notice }}</div>
+      {% endif %}
+
       {% if error %}
         <div class="alert" role="alert">{{ error }}</div>
       {% endif %}
@@ -63,8 +67,8 @@
       </form>
 
       <p class="auth-note">
-        El registro público está deshabilitado. Si necesitás una cuenta, escribí a
-        <a href="mailto:martinaboero73@gmail.com?subject=Solicitud%20de%20alta%20-%20eLab%20G%C3%A1lvez">
+        ¿Necesitás alta o olvidaste tu contraseña? Escribí a
+        <a href="mailto:martinaboero73@gmail.com?subject=Acceso%20-%20eLab%20G%C3%A1lvez">
           martinaboero73@gmail.com
         </a>.
       </p>

@@ -27,6 +27,7 @@
         {% if user %}
           <span class="user-tag">{{ user.nombre }}</span>
         {% endif %}
+        <a href="/account/password" class="nav-link">Contraseña</a>
         <form method="post" action="/logout">
           <button type="submit" class="btn-link-muted">Cerrar sesión</button>
         </form>
