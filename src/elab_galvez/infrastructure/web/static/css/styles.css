@@ -286,6 +286,12 @@ a {
   margin-bottom: 1.35rem;
 }
 
+.alert-success {
+  background-color: var(--bg);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
 .field {
   margin-bottom: 1.15rem;
 }
