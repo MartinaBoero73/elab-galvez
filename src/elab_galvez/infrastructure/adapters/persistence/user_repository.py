@@ -40,3 +40,21 @@ class SqlAlchemyUserRepository:
         row.must_change_password = must_change_password
         row.token_version = nuevo_token_version
         self._session.commit()
+
+    def listar_todos(self) -> list[Usuario]:
+        stmt = select(UserORM).order_by(UserORM.email.asc())
+        rows = self._session.scalars(stmt).all()
+        return [row.to_domain() for row in rows]
+
+    def actualizar_estado(
+        self,
+        user_id: UUID,
+        is_active: bool,
+        nuevo_token_version: int,
+    ) -> None:
+        row = self._session.get(UserORM, user_id)
+        if not row:
+            return
+        row.is_active = is_active
+        row.token_version = nuevo_token_version
+        self._session.commit()
