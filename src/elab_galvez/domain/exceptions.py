@@ -28,3 +28,10 @@ class UsuarioYaExisteError(ElabGalvezError):
 
 class TokenInvalidoError(ElabGalvezError):
     """El token de sesión es inválido o expiró."""
+
+class CambioPasswordRequeridoError(ElabGalvezError):
+    """El usuario debe definir una contraseña propia antes de operar."""
+
+
+class PasswordInvalidaError(ElabGalvezError):
+    """La contraseña no cumple los requisitos mínimos o no coincide."""
