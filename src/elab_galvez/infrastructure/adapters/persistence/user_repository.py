@@ -25,3 +25,18 @@ class SqlAlchemyUserRepository:
         self._session.commit()
         self._session.refresh(orm_obj)
         return orm_obj.to_domain()
+
+    def actualizar_password(
+        self,
+        user_id: UUID,
+        password_hash: str,
+        must_change_password: bool,
+        nuevo_token_version: int,
+    ) -> None:
+        row = self._session.get(UserORM, user_id)
+        if not row:
+            return
+        row.password_hash = password_hash
+        row.must_change_password = must_change_password
+        row.token_version = nuevo_token_version
+        self._session.commit()
