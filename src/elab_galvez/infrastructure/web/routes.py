@@ -14,10 +14,10 @@ from elab_galvez.domain.payroll.models import ReciboSueldo
 from elab_galvez.domain.payroll.ports import AssetsRecibo, AssetStoragePort
 from elab_galvez.infrastructure.web.dependencies import (
     get_asset_storage,
-    get_current_user,
     get_generar_pdf_use_case,
     get_optional_user,
     get_parsear_recibo_use_case,
+    get_verified_user,
     templates,
 )
 
@@ -45,7 +45,7 @@ web_router = APIRouter(tags=["Web UI"])
 api_router = APIRouter(
     prefix="/api/v1",
     tags=["REST API"],
-    dependencies=[Depends(get_current_user)],
+    dependencies=[Depends(get_verified_user)],
 )
 
 
@@ -67,7 +67,7 @@ async def landing(
 @web_router.get("/app", response_class=HTMLResponse)
 async def leer_interfaz(
     request: Request,
-    user: Usuario = Depends(get_current_user),
+    user: Usuario = Depends(get_verified_user),
 ):
     return templates.TemplateResponse(
         request=request,
@@ -80,7 +80,7 @@ async def leer_interfaz(
 async def verificar_modelo(
     txt_cabecera: UploadFile = File(...),
     txt_detalle: UploadFile = File(...),
-    _user: Usuario = Depends(get_current_user),
+    _user: Usuario = Depends(get_verified_user),
     parsear_uc: ParsearReciboUseCase = Depends(get_parsear_recibo_use_case),
 ):
     recibo = parsear_uc.ejecutar(
@@ -108,7 +108,7 @@ async def generar_recibo_pdf(
     logo: UploadFile | None = File(None),
     firma_emp: UploadFile | None = File(None),
     firma_trab: UploadFile | None = File(None),
-    _user: Usuario = Depends(get_current_user),
+    _user: Usuario = Depends(get_verified_user),
     parsear_uc: ParsearReciboUseCase = Depends(get_parsear_recibo_use_case),
     generar_pdf_uc: GenerarReciboPdfUseCase = Depends(get_generar_pdf_use_case),
 ):
