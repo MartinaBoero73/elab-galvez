@@ -20,6 +20,7 @@ class Usuario(BaseModel):
     must_change_password: bool = True
     google_sub: str | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    token_version: int = 0
 
     @field_validator("email")
     @classmethod
