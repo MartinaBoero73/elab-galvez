@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from sqlalchemy import Boolean, DateTime, String
+from sqlalchemy import Boolean, DateTime, String, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 
 from elab_galvez.domain.auth.models import RolUsuario, Usuario
@@ -24,6 +24,7 @@ class UserORM(Base):
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
     )
+    token_version: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     def to_domain(self) -> Usuario:
         return Usuario(
@@ -36,6 +37,7 @@ class UserORM(Base):
             must_change_password=self.must_change_password,
             google_sub=self.google_sub,
             created_at=self.created_at,
+            token_version=self.token_version
         )
 
     @classmethod
@@ -50,4 +52,5 @@ class UserORM(Base):
             must_change_password=usuario.must_change_password,
             google_sub=usuario.google_sub,
             created_at=usuario.created_at,
+            token_version=usuario.token_version
         )
